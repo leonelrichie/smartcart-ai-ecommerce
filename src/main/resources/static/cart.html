@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Shopping Cart</title>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">AI</div>
+
+    <div>
+      <h1>SmartCart</h1>
+      <p>AI-Powered Shopping</p>
+    </div>
+  </div>
+
+  <nav>
+    <a href="/">Home</a>
+    <a href="/cart.html">Cart</a>
+    <a href="/orders.html">Orders</a>
+  </nav>
+</header>
+
+<main class="cart-page">
+
+  <section class="cart-content">
+
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">YOUR SHOPPING BAG</p>
+        <h2>Your Cart</h2>
+      </div>
+    </div>
+
+    <div id="cart-container">
+      <p>Loading cart...</p>
+    </div>
+
+    <div class="cart-summary-card">
+
+      <div class="summary-row">
+        <span>Order Total</span>
+
+        <strong>
+          $<span id="cart-total">0.00</span>
+        </strong>
+      </div>
+
+      <button id="checkout-button">
+        Proceed to Checkout
+      </button>
+
+      <a class="continue-shopping" href="/">
+        Continue Shopping
+      </a>
+
+    </div>
+
+  </section>
+
+</main>
+
+<footer>
+  <p>SmartCart — AI-Powered E-Commerce Demo</p>
+</footer>
+
+<script src="cart.js"></script>
+
+</body>
+</html>
