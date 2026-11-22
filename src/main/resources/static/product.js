@@ -1,4 +1,11 @@
 const userId = 1;
+const productImages = {
+    1: "/images/gaming-laptop.jpeg",
+    2: "/images/gaming-mouse.jpeg",
+    3: "/images/gaming-headphones.jpeg",
+    4: "/images/wireless-earbuds.jpeg",
+    5: "/images/mechanical-keyboard.jpeg"
+};
 
 const params = new URLSearchParams(window.location.search);
 const productId = params.get('id');
@@ -63,6 +70,11 @@ function displayProduct(product) {
         );
 
     container.innerHTML = `
+        <img
+            src="${productImages[product.id]}"
+            alt="${product.name}"
+            class="product-detail-image"
+        />
 
         <div class="product-details-card">
 

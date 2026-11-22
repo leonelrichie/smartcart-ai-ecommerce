@@ -1,5 +1,29 @@
 const userId = 1;
+const productImages = {
+    1: "/images/gaming-laptop.jpeg",
+    2: "/images/gaming-mouse.jpeg",
+    3: "/images/gaming-headphones.jpeg",
+    4: "/images/wireless-earbuds.jpeg",
+    5: "/images/mechanical-keyboard.jpeg"
+};
+function showToast(message, type = "success") {
 
+    const toast =
+        document.getElementById("toast");
+
+    if (!toast) {
+        return;
+    }
+
+    toast.textContent = message;
+
+    toast.className =
+        `toast ${type} show`;
+
+    setTimeout(() => {
+        toast.classList.remove("show");
+    }, 2500);
+}
 
 // ========================================
 // LOAD PRODUCTS
@@ -33,7 +57,11 @@ function loadProducts() {
                 card.className = 'product-card';
 
                 card.innerHTML = `
-
+                     <img
+                         src="${productImages[product.id]}"
+                         alt="${product.name}"
+                         class="product-image"
+                     />
                     <h3>
                         <a
                             href="/product.html?id=${product.id}"
@@ -155,7 +183,10 @@ async function addToCart(productId) {
 
 
         // 3. Tell user cart succeeded
-        alert('Product added to cart!');
+        showToast(
+            "Product added to cart!",
+            "success"
+        );
 
 
         // 4. Refresh AI recommendations
@@ -169,8 +200,9 @@ async function addToCart(productId) {
             cartError
         );
 
-        alert(
-            'Unable to add product to cart.'
+        showToast(
+            "Failed to add product to cart.",
+            "error"
         );
     }
 }
