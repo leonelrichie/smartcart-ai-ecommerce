@@ -86,7 +86,7 @@ async function loadCart() {
             itemDiv.innerHTML = `
 
                 <img
-                    src="${productImages[product.id]}"
+                    src="${product.imageUrl}"
                     alt="${product.name}"
                     class="cart-product-image"
                 />
