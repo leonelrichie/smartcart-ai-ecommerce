@@ -1,8 +1,6 @@
 // ========================================
-// GLOBAL VARIABLES
+// SMARTCART HOMEPAGE
 // ========================================
-
-const userId = 1;
 
 let allProducts = [];
 let selectedCategory = "All";
@@ -10,28 +8,49 @@ let searchText = "";
 
 
 // ========================================
-// TOAST NOTIFICATION
+// GET CURRENT USER
 // ========================================
 
-function showToast(message, type = "success") {
+function getUserId() {
+
+    return getCurrentUserId();
+}
+
+
+// ========================================
+// TOAST
+// ========================================
+
+function showToast(
+    message,
+    type = "success"
+) {
 
     const toast =
-        document.getElementById("toast");
+        document.getElementById(
+            "toast"
+        );
 
     if (!toast) {
         return;
     }
 
-    toast.textContent = message;
+    toast.textContent =
+        message;
 
     toast.className =
         `toast ${type} show`;
 
-    setTimeout(() => {
+    setTimeout(
+        () => {
 
-        toast.classList.remove("show");
+            toast.classList.remove(
+                "show"
+            );
 
-    }, 2500);
+        },
+        2500
+    );
 }
 
 
@@ -43,12 +62,13 @@ async function loadProducts() {
 
     try {
 
-        const response = await fetch(
-            "/api/products",
-            {
-                cache: "no-store"
-            }
-        );
+        const response =
+            await fetch(
+                "/api/products",
+                {
+                    cache: "no-store"
+                }
+            );
 
         if (!response.ok) {
 
@@ -100,6 +120,7 @@ function renderProducts() {
 
     container.innerHTML = "";
 
+
     const normalizedSearch =
         searchText
             .trim()
@@ -107,63 +128,66 @@ function renderProducts() {
 
 
     const filteredProducts =
-        allProducts.filter(product => {
+        allProducts.filter(
+            product => {
 
-            // CATEGORY FILTER
+                const matchesCategory =
+                    selectedCategory === "All" ||
+                    (
+                        product.category &&
+                        product.category.name ===
+                        selectedCategory
+                    );
 
-            const matchesCategory =
-                selectedCategory === "All" ||
-                (
-                    product.category &&
-                    product.category.name ===
-                    selectedCategory
+
+                const name =
+                    product.name
+                        ? product.name
+                            .toLowerCase()
+                        : "";
+
+
+                const description =
+                    product.description
+                        ? product.description
+                            .toLowerCase()
+                        : "";
+
+
+                const category =
+                    product.category
+                        ? product.category.name
+                            .toLowerCase()
+                        : "";
+
+
+                const matchesSearch =
+                    normalizedSearch === "" ||
+                    name.includes(
+                        normalizedSearch
+                    ) ||
+                    description.includes(
+                        normalizedSearch
+                    ) ||
+                    category.includes(
+                        normalizedSearch
+                    );
+
+
+                return (
+                    matchesCategory &&
+                    matchesSearch
                 );
+            }
+        );
 
 
-            // SEARCH FILTER
-
-            const productName =
-                product.name
-                    ? product.name.toLowerCase()
-                    : "";
-
-            const productDescription =
-                product.description
-                    ? product.description.toLowerCase()
-                    : "";
-
-            const categoryName =
-                product.category &&
-                product.category.name
-                    ? product.category.name.toLowerCase()
-                    : "";
-
-
-            const matchesSearch =
-                normalizedSearch === "" ||
-                productName.includes(
-                    normalizedSearch
-                ) ||
-                productDescription.includes(
-                    normalizedSearch
-                ) ||
-                categoryName.includes(
-                    normalizedSearch
-                );
-
-
-            return (
-                matchesCategory &&
-                matchesSearch
-            );
-        });
-
-
-    // NO PRODUCTS FOUND
-
-    if (filteredProducts.length === 0) {
+    if (
+        filteredProducts.length === 0
+    ) {
 
         container.innerHTML = `
+
             <div class="no-products">
 
                 <h3>
@@ -171,7 +195,7 @@ function renderProducts() {
                 </h3>
 
                 <p>
-                    Try another search term
+                    Try another search
                     or category.
                 </p>
 
@@ -182,77 +206,78 @@ function renderProducts() {
     }
 
 
-    // DISPLAY PRODUCTS
+    filteredProducts.forEach(
+        product => {
 
-    filteredProducts.forEach(product => {
+            const card =
+                document.createElement(
+                    "div"
+                );
 
-        const card =
-            document.createElement("div");
-
-        card.className =
-            "product-card";
-
-
-        const imageUrl =
-            product.imageUrl
-                ? product.imageUrl
-                : "/images/product-placeholder.jpeg";
+            card.className =
+                "product-card";
 
 
-        const categoryText =
-            product.category
-                ? product.category.name
-                : "Uncategorized";
+            const category =
+                product.category
+                    ? product.category.name
+                    : "Uncategorized";
 
 
-        card.innerHTML = `
+            card.innerHTML = `
 
-            <img
-                src="${imageUrl}"
-                alt="${product.name}"
-                class="product-image"
-            />
+                <img
+                    src="${product.imageUrl}"
+                    alt="${product.name}"
+                    class="product-image"
+                />
 
-            <h3>
 
-                <a
-                    href="/product.html?id=${product.id}"
-                    class="product-link"
+                <h3>
+
+                    <a
+                        href="/product.html?id=${product.id}"
+                        class="product-link"
+                    >
+                        ${product.name}
+                    </a>
+
+                </h3>
+
+
+                <p class="product-price">
+
+                    Price:
+                    $${Number(
+                product.price
+            ).toFixed(2)}
+
+                </p>
+
+
+                <p class="product-category">
+
+                    ${category}
+
+                </p>
+
+
+                <button
+                    onclick="addToCart(
+                        ${product.id}
+                    )"
                 >
-                    ${product.name}
-                </a>
+                    Add to Cart
+                </button>
 
-            </h3>
-
-
-            <p class="product-price">
-
-                Price:
-                $${Number(
-            product.price
-        ).toFixed(2)}
-
-            </p>
+            `;
 
 
-            <p class="product-category">
-
-                ${categoryText}
-
-            </p>
-
-
-            <button
-                onclick="addToCart(${product.id})"
-            >
-                Add to Cart
-            </button>
-
-        `;
-
-
-        container.appendChild(card);
-    });
+            container.appendChild(
+                card
+            );
+        }
+    );
 }
 
 
@@ -262,17 +287,17 @@ function renderProducts() {
 
 function setupSearch() {
 
-    const searchInput =
+    const input =
         document.getElementById(
             "product-search"
         );
 
-    if (!searchInput) {
+    if (!input) {
         return;
     }
 
 
-    searchInput.addEventListener(
+    input.addEventListener(
         "input",
         event => {
 
@@ -286,52 +311,52 @@ function setupSearch() {
 
 
 // ========================================
-// CATEGORY FILTERS
+// CATEGORY FILTER
 // ========================================
 
 function setupCategoryFilters() {
 
-    const categoryButtons =
+    const buttons =
         document.querySelectorAll(
             ".category-filter"
         );
 
 
-    categoryButtons.forEach(button => {
+    buttons.forEach(
+        button => {
 
-        button.addEventListener(
-            "click",
-            () => {
+            button.addEventListener(
+                "click",
+                () => {
 
-                selectedCategory =
-                    button.dataset.category;
-
-
-                // Remove active style
-                // from all buttons
-
-                categoryButtons.forEach(
-                    categoryButton => {
-
-                        categoryButton
-                            .classList
-                            .remove("active");
-                    }
-                );
+                    selectedCategory =
+                        button.dataset.category;
 
 
-                // Add active style
-                // to selected button
+                    buttons.forEach(
+                        item => {
 
-                button
-                    .classList
-                    .add("active");
+                            item
+                                .classList
+                                .remove(
+                                    "active"
+                                );
+                        }
+                    );
 
 
-                renderProducts();
-            }
-        );
-    });
+                    button
+                        .classList
+                        .add(
+                            "active"
+                        );
+
+
+                    renderProducts();
+                }
+            );
+        }
+    );
 }
 
 
@@ -339,23 +364,47 @@ function setupCategoryFilters() {
 // ADD TO CART
 // ========================================
 
-async function addToCart(productId) {
+async function addToCart(
+    productId
+) {
 
-    const quantity = 1;
+    const userId =
+        getUserId();
+
+
+    // USER MUST LOGIN FIRST
+
+    if (!userId) {
+
+        showToast(
+            "Please login to add products to your cart.",
+            "error"
+        );
+
+
+        setTimeout(
+            () => {
+
+                window.location.href =
+                    "/login.html";
+
+            },
+            1000
+        );
+
+        return;
+    }
+
 
     try {
 
-        // --------------------------------
-        // ADD PRODUCT TO CART
-        // --------------------------------
-
-        const cartResponse =
+        const response =
             await fetch(
 
                 `/api/cart/add` +
                 `?userId=${userId}` +
                 `&productId=${productId}` +
-                `&quantity=${quantity}`,
+                `&quantity=1`,
 
                 {
                     method: "POST"
@@ -363,22 +412,15 @@ async function addToCart(productId) {
             );
 
 
-        if (!cartResponse.ok) {
+        if (!response.ok) {
 
             throw new Error(
-                `Cart API failed: ${cartResponse.status}`
+                "Unable to add product"
             );
         }
 
 
-        const cartData =
-            await cartResponse.json();
-
-
-        console.log(
-            "Cart updated successfully:",
-            cartData
-        );
+        await response.json();
 
 
         // --------------------------------
@@ -387,45 +429,28 @@ async function addToCart(productId) {
 
         try {
 
-            const trackingResponse =
-                await fetch(
+            await fetch(
 
-                    `/api/interactions` +
-                    `?userId=${userId}` +
-                    `&productId=${productId}` +
-                    `&type=CART`,
+                `/api/interactions` +
+                `?userId=${userId}` +
+                `&productId=${productId}` +
+                `&type=CART`,
 
-                    {
-                        method: "POST"
-                    }
-                );
+                {
+                    method: "POST"
+                }
+            );
 
-
-            if (trackingResponse.ok) {
-
-                console.log(
-                    "CART interaction recorded."
-                );
-
-            } else {
-
-                console.warn(
-                    "Cart succeeded, but interaction tracking failed."
-                );
-            }
-
-        } catch (trackingError) {
+        } catch (
+            trackingError
+            ) {
 
             console.warn(
-                "AI interaction tracking error:",
+                "Interaction tracking failed:",
                 trackingError
             );
         }
 
-
-        // --------------------------------
-        // SUCCESS MESSAGE
-        // --------------------------------
 
         showToast(
             "Product added to cart!",
@@ -433,18 +458,14 @@ async function addToCart(productId) {
         );
 
 
-        // --------------------------------
-        // REFRESH AI RECOMMENDATIONS
-        // --------------------------------
-
-        loadRecommendations();
+        await loadRecommendations();
 
 
-    } catch (cartError) {
+    } catch (error) {
 
         console.error(
-            "Actual cart error:",
-            cartError
+            "Add to cart error:",
+            error
         );
 
 
@@ -457,7 +478,7 @@ async function addToCart(productId) {
 
 
 // ========================================
-// LOAD AI RECOMMENDATIONS
+// AI RECOMMENDATIONS
 // ========================================
 
 async function loadRecommendations() {
@@ -472,20 +493,52 @@ async function loadRecommendations() {
     }
 
 
+    const userId =
+        getUserId();
+
+
+    // NO USER LOGGED IN
+
+    if (!userId) {
+
+        container.innerHTML = `
+
+            <div class="login-recommendation">
+
+                <p>
+                    Login to get personalized
+                    AI recommendations.
+                </p>
+
+                <a
+                    href="/login.html"
+                    class="recommendation-login-btn"
+                >
+                    Login
+                </a>
+
+            </div>
+        `;
+
+        return;
+    }
+
+
     try {
 
-        const response = await fetch(
-            `http://127.0.0.1:8000/recommendations/${userId}`,
-            {
-                cache: "no-store"
-            }
-        );
+        const response =
+            await fetch(
+                `http://127.0.0.1:8000/recommendations/${userId}`,
+                {
+                    cache: "no-store"
+                }
+            );
 
 
         if (!response.ok) {
 
             throw new Error(
-                "AI recommendation service returned an error"
+                "Recommendation service error"
             );
         }
 
@@ -498,14 +551,17 @@ async function loadRecommendations() {
 
 
         if (
-            !Array.isArray(recommendations) ||
+            !Array.isArray(
+                recommendations
+            ) ||
             recommendations.length === 0
         ) {
 
             container.innerHTML = `
                 <p>
-                    No recommendations
-                    available yet.
+                    Browse and interact with
+                    products to improve your
+                    recommendations.
                 </p>
             `;
 
@@ -521,13 +577,9 @@ async function loadRecommendations() {
                         "div"
                     );
 
-
                 card.className =
                     "product-card recommendation-card";
 
-
-                // Find complete product information
-                // from Spring Boot product list.
 
                 const fullProduct =
                     allProducts.find(
@@ -538,45 +590,17 @@ async function loadRecommendations() {
 
 
                 const imageUrl =
-                    fullProduct &&
-                    fullProduct.imageUrl
+                    fullProduct
                         ? fullProduct.imageUrl
                         : "";
 
 
-                const categoryName =
+                const category =
                     fullProduct &&
                     fullProduct.category
-                        ? fullProduct.category.name
+                        ? fullProduct
+                            .category.name
                         : "";
-
-
-                const imageHtml =
-                    imageUrl
-                        ? `
-                            <img
-                                src="${imageUrl}"
-                                alt="${recommendation.name}"
-                                class="product-image"
-                            />
-                        `
-                        : "";
-
-
-                const categoryHtml =
-                    categoryName
-                        ? `
-                            <p class="product-category">
-                                ${categoryName}
-                            </p>
-                        `
-                        : "";
-
-
-                const score =
-                    Number(
-                        recommendation.score
-                    );
 
 
                 card.innerHTML = `
@@ -586,7 +610,17 @@ async function loadRecommendations() {
                     </div>
 
 
-                    ${imageHtml}
+                    ${
+                    imageUrl
+                        ? `
+                                <img
+                                    src="${imageUrl}"
+                                    alt="${recommendation.name}"
+                                    class="product-image"
+                                />
+                            `
+                        : ""
+                }
 
 
                     <h3>
@@ -601,7 +635,15 @@ async function loadRecommendations() {
                     </h3>
 
 
-                    ${categoryHtml}
+                    ${
+                    category
+                        ? `
+                                <p class="product-category">
+                                    ${category}
+                                </p>
+                            `
+                        : ""
+                }
 
 
                     <p>
@@ -617,18 +659,19 @@ async function loadRecommendations() {
                     <p class="ai-score">
 
                         Match Score:
-                        ${
-                    Number.isFinite(score)
-                        ? (score * 100)
-                            .toFixed(1)
-                        : "0.0"
-                }%
+                        ${(
+                    Number(
+                        recommendation.score
+                    ) * 100
+                ).toFixed(1)}%
 
                     </p>
 
 
                     <button
-                        onclick="addToCart(${recommendation.id})"
+                        onclick="addToCart(
+                            ${recommendation.id}
+                        )"
                     >
                         Add to Cart
                     </button>
@@ -646,7 +689,7 @@ async function loadRecommendations() {
     } catch (error) {
 
         console.error(
-            "Error loading AI recommendations:",
+            "Recommendation error:",
             error
         );
 
@@ -662,32 +705,19 @@ async function loadRecommendations() {
 
 
 // ========================================
-// INITIALIZE HOMEPAGE
+// START HOMEPAGE
 // ========================================
 
 async function initializeHomepage() {
-
-    // Setup UI controls
 
     setupSearch();
 
     setupCategoryFilters();
 
-
-    // Products first because AI cards
-    // use their image/category data.
-
     await loadProducts();
-
-
-    // Then load recommendations
 
     await loadRecommendations();
 }
 
-
-// ========================================
-// START APPLICATION
-// ========================================
 
 initializeHomepage();

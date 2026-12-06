@@ -1,15 +1,66 @@
-const userId = 1;
+// ========================================
+// SMARTCART PRODUCT DETAILS
+// ========================================
 
-const params = new URLSearchParams(window.location.search);
-const productId = params.get('id');
 
+// ========================================
+// GET LOGGED-IN USER
+// ========================================
+
+function getProductPageUser() {
+
+    const storedUser =
+        localStorage.getItem("smartcartUser");
+
+    if (!storedUser) {
+        return null;
+    }
+
+    try {
+
+        return JSON.parse(storedUser);
+
+    } catch (error) {
+
+        console.error(
+            "Unable to read logged-in user:",
+            error
+        );
+
+        return null;
+    }
+}
+
+
+// ========================================
+// PRODUCT ID
+// ========================================
+
+const params =
+    new URLSearchParams(
+        window.location.search
+    );
+
+const productId =
+    params.get("id");
+
+
+// ========================================
+// INITIAL LOAD
+// ========================================
 
 if (!productId) {
 
-    document.getElementById(
-        'product-details-container'
-    ).innerHTML =
-        '<p>Product not found.</p>';
+    const container =
+        document.getElementById(
+            "product-details-container"
+        );
+
+    if (container) {
+
+        container.innerHTML =
+            "<p>Product not found.</p>";
+    }
 
 } else {
 
@@ -17,52 +68,117 @@ if (!productId) {
 }
 
 
-function loadProduct() {
+// ========================================
+// LOAD PRODUCT
+// ========================================
 
-    fetch(`/api/products/${productId}`)
+async function loadProduct() {
 
-        .then(response => {
+    const container =
+        document.getElementById(
+            "product-details-container"
+        );
 
-            if (!response.ok) {
-                throw new Error(
-                    'Unable to load product'
-                );
-            }
+    try {
 
-            return response.json();
-        })
-
-        .then(product => {
-
-            displayProduct(product);
-
-            recordViewInteraction(product.id);
-
-        })
-
-        .catch(error => {
-
-            console.error(
-                'Product loading error:',
-                error
+        const response =
+            await fetch(
+                `/api/products/${productId}`,
+                {
+                    cache: "no-store"
+                }
             );
 
-            document.getElementById(
-                'product-details-container'
-            ).innerHTML =
-                '<p>Unable to load product.</p>';
-        });
+
+        if (!response.ok) {
+
+            throw new Error(
+                `Product API returned ${response.status}`
+            );
+        }
+
+
+        const product =
+            await response.json();
+
+
+        displayProduct(product);
+
+
+        // Record VIEW only for logged-in users
+
+        const user =
+            getProductPageUser();
+
+
+        if (user && user.id) {
+
+            recordViewInteraction(
+                user.id,
+                product.id
+            );
+        }
+
+
+    } catch (error) {
+
+        console.error(
+            "Product loading error:",
+            error
+        );
+
+
+        if (container) {
+
+            container.innerHTML =
+                "<p>Unable to load product.</p>";
+        }
+    }
 }
 
+
+// ========================================
+// DISPLAY PRODUCT
+// ========================================
 
 function displayProduct(product) {
 
     const container =
         document.getElementById(
-            'product-details-container'
+            "product-details-container"
         );
 
+
+    if (!container) {
+        return;
+    }
+
+
+    const categoryHtml =
+        product.category
+            ? `
+                <p>
+                    Category:
+                    <strong>
+                        ${product.category.name}
+                    </strong>
+                </p>
+            `
+            : "";
+
+
+    const descriptionHtml =
+        product.description
+            ? `
+                <p class="product-description">
+                    ${product.description}
+                </p>
+            `
+            : "";
+
+
     container.innerHTML = `
+
         <img
             src="${product.imageUrl}"
             alt="${product.name}"
@@ -75,20 +191,17 @@ function displayProduct(product) {
                 PRODUCT DETAILS
             </p>
 
-            <h2>${product.name}</h2>
+            <h2>
+                ${product.name}
+            </h2>
 
             <p class="product-details-price">
                 $${Number(product.price).toFixed(2)}
             </p>
 
-            ${
-        product.category
-            ? `<p>
-                        Category:
-                        ${product.category.name}
-                       </p>`
-            : ''
-    }
+            ${categoryHtml}
+
+            ${descriptionHtml}
 
             <button
                 onclick="addProductToCart(${product.id})"
@@ -109,84 +222,143 @@ function displayProduct(product) {
 }
 
 
-function recordViewInteraction(productId) {
+// ========================================
+// RECORD VIEW
+// ========================================
 
-    fetch(
-        `/api/interactions?userId=${userId}&productId=${productId}&type=VIEW`,
-        {
-            method: 'POST'
-        }
-    )
-        .then(response => {
-
-            if (response.ok) {
-
-                console.log(
-                    'VIEW interaction recorded.'
-                );
-
-            } else {
-
-                console.warn(
-                    'VIEW interaction tracking failed.'
-                );
-            }
-        })
-        .catch(error => {
-
-            console.warn(
-                'VIEW tracking error:',
-                error
-            );
-        });
-}
-
-
-async function addProductToCart(productId) {
+async function recordViewInteraction(
+    userId,
+    productId
+) {
 
     try {
 
-        const cartResponse = await fetch(
-            `/api/cart/add?userId=${userId}&productId=${productId}&quantity=1`,
-            {
-                method: 'POST'
-            }
-        );
+        const response =
+            await fetch(
 
-        if (!cartResponse.ok) {
-            throw new Error(
-                `Cart API failed: ${cartResponse.status}`
+                `/api/interactions` +
+                `?userId=${userId}` +
+                `&productId=${productId}` +
+                `&type=VIEW`,
+
+                {
+                    method: "POST"
+                }
+            );
+
+
+        if (response.ok) {
+
+            console.log(
+                "VIEW interaction recorded."
+            );
+
+        } else {
+
+            console.warn(
+                "VIEW interaction was not recorded."
             );
         }
+
+
+    } catch (error) {
+
+        console.warn(
+            "VIEW tracking error:",
+            error
+        );
+    }
+}
+
+
+// ========================================
+// ADD TO CART
+// ========================================
+
+async function addProductToCart(
+    productId
+) {
+
+    const user =
+        getProductPageUser();
+
+
+    if (!user || !user.id) {
+
+        alert(
+            "Please login before adding products to your cart."
+        );
+
+        window.location.href =
+            "/login.html";
+
+        return;
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+
+                `/api/cart/add` +
+                `?userId=${user.id}` +
+                `&productId=${productId}` +
+                `&quantity=1`,
+
+                {
+                    method: "POST"
+                }
+            );
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                `Cart API failed: ${response.status}`
+            );
+        }
+
+
+        // CART interaction
 
         try {
 
             await fetch(
-                `/api/interactions?userId=${userId}&productId=${productId}&type=CART`,
+
+                `/api/interactions` +
+                `?userId=${user.id}` +
+                `&productId=${productId}` +
+                `&type=CART`,
+
                 {
-                    method: 'POST'
+                    method: "POST"
                 }
             );
 
         } catch (trackingError) {
 
             console.warn(
-                'CART tracking failed:',
+                "CART tracking failed:",
                 trackingError
             );
         }
 
-        alert('Product added to cart!');
+
+        alert(
+            "Product added to cart!"
+        );
+
 
     } catch (error) {
 
         console.error(
-            'Add to cart error:',
+            "Add to cart error:",
             error
         );
 
         alert(
-            'Unable to add product to cart.'
+            "Unable to add product to cart."
         );
     }
 }

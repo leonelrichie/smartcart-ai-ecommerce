@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Checkout | SmartCart</title>
+
+    <link
+            rel="stylesheet"
+            href="style.css"
+    >
+</head>
+
+<body>
+
+<header class="topbar">
+
+    <div class="brand">
+
+        <div class="brand-icon">
+            AI
+        </div>
+
+        <div>
+            <h2>SmartCart</h2>
+            <p>AI-Powered Shopping</p>
+        </div>
+
+    </div>
+
+    <nav class="main-nav">
+
+        <a href="/">
+            Home
+        </a>
+
+        <a href="/cart.html">
+            Cart
+        </a>
+
+        <a href="/orders.html">
+            Orders
+        </a>
+
+        <div
+                id="auth-nav"
+                class="auth-nav"
+        ></div>
+
+    </nav>
+
+</header>
+
+
+<main class="checkout-page">
+
+    <section class="checkout-main">
+
+        <div>
+
+            <p class="eyebrow">
+                SECURE CHECKOUT
+            </p>
+
+            <h1>
+                Complete Your Order
+            </h1>
+
+            <p class="checkout-subtitle">
+                Enter your shipping and payment
+                information below.
+            </p>
+
+        </div>
+
+
+        <form id="checkout-form">
+
+            <!-- SHIPPING -->
+
+            <div class="checkout-card">
+
+                <h2>
+                    1. Shipping Information
+                </h2>
+
+                <div class="checkout-form-grid">
+
+                    <div class="checkout-field full-width">
+
+                        <label for="full-name">
+                            Full Name
+                        </label>
+
+                        <input
+                                id="full-name"
+                                type="text"
+                                required
+                        >
+
+                    </div>
+
+
+                    <div class="checkout-field full-width">
+
+                        <label for="address">
+                            Street Address
+                        </label>
+
+                        <input
+                                id="address"
+                                type="text"
+                                required
+                        >
+
+                    </div>
+
+
+                    <div class="checkout-field">
+
+                        <label for="city">
+                            City
+                        </label>
+
+                        <input
+                                id="city"
+                                type="text"
+                                required
+                        >
+
+                    </div>
+
+
+                    <div class="checkout-field">
+
+                        <label for="state">
+                            State
+                        </label>
+
+                        <input
+                                id="state"
+                                type="text"
+                                required
+                        >
+
+                    </div>
+
+
+                    <div class="checkout-field">
+
+                        <label for="zip-code">
+                            ZIP Code
+                        </label>
+
+                        <input
+                                id="zip-code"
+                                type="text"
+                                required
+                        >
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- PAYMENT METHOD -->
+
+            <div class="checkout-card">
+
+                <h2>
+                    2. Payment Method
+                </h2>
+
+                <div class="payment-options">
+
+                    <label class="payment-option">
+
+                        <input
+                                type="radio"
+                                name="payment-method"
+                                value="CARD"
+                                checked
+                        >
+
+                        <span>
+                            Credit / Debit Card
+                        </span>
+
+                    </label>
+
+
+                    <label class="payment-option">
+
+                        <input
+                                type="radio"
+                                name="payment-method"
+                                value="PAYPAL"
+                        >
+
+                        <span>
+                            PayPal
+                        </span>
+
+                    </label>
+
+
+                    <label class="payment-option">
+
+                        <input
+                                type="radio"
+                                name="payment-method"
+                                value="COD"
+                        >
+
+                        <span>
+                            Cash on Delivery
+                            <small>
+                                Demo option
+                            </small>
+                        </span>
+
+                    </label>
+
+                </div>
+
+
+                <!-- CARD DETAILS -->
+
+                <div
+                        id="card-fields"
+                        class="card-fields"
+                >
+
+                    <div class="checkout-form-grid">
+
+                        <div class="checkout-field full-width">
+
+                            <label for="card-name">
+                                Cardholder Name
+                            </label>
+
+                            <input
+                                    id="card-name"
+                                    type="text"
+                            >
+
+                        </div>
+
+
+                        <div class="checkout-field full-width">
+
+                            <label for="card-number">
+                                Card Number
+                            </label>
+
+                            <input
+                                    id="card-number"
+                                    type="text"
+                                    inputmode="numeric"
+                                    maxlength="19"
+                                    placeholder="1234 5678 9012 3456"
+                            >
+
+                        </div>
+
+
+                        <div class="checkout-field">
+
+                            <label for="expiry">
+                                Expiry
+                            </label>
+
+                            <input
+                                    id="expiry"
+                                    type="text"
+                                    maxlength="5"
+                                    placeholder="MM/YY"
+                            >
+
+                        </div>
+
+
+                        <div class="checkout-field">
+
+                            <label for="cvv">
+                                CVV
+                            </label>
+
+                            <input
+                                    id="cvv"
+                                    type="password"
+                                    inputmode="numeric"
+                                    maxlength="4"
+                                    placeholder="123"
+                            >
+
+                        </div>
+
+                    </div>
+
+
+                    <p class="payment-security-note">
+                        Demo checkout only. Card details are
+                        validated in the browser and are never
+                        saved to SmartCart.
+                    </p>
+
+                </div>
+
+
+                <!-- PAYPAL MESSAGE -->
+
+                <div
+                        id="paypal-message"
+                        class="payment-method-message hidden"
+                >
+                    PayPal is represented as a demo payment
+                    option in this portfolio project.
+                </div>
+
+
+                <!-- COD MESSAGE -->
+
+                <div
+                        id="cod-message"
+                        class="payment-method-message hidden"
+                >
+                    Payment will be collected when the order
+                    is delivered. Demo option only.
+                </div>
+
+            </div>
+
+
+            <p
+                    id="checkout-message"
+                    class="auth-message"
+            ></p>
+
+
+            <button
+                    type="submit"
+                    class="place-order-btn"
+            >
+                Place Order
+            </button>
+
+        </form>
+
+    </section>
+
+
+    <!-- ORDER SUMMARY -->
+
+    <aside class="checkout-summary">
+
+        <div class="checkout-card">
+
+            <h2>
+                Order Summary
+            </h2>
+
+            <div id="checkout-items">
+                Loading your cart...
+            </div>
+
+
+            <div class="checkout-summary-row">
+
+                <span>
+                    Subtotal
+                </span>
+
+                <strong>
+                    $<span id="checkout-subtotal">
+                        0.00
+                    </span>
+                </strong>
+
+            </div>
+
+
+            <div class="checkout-summary-row">
+
+                <span>
+                    Shipping
+                </span>
+
+                <strong>
+                    Free
+                </strong>
+
+            </div>
+
+
+            <div class="checkout-summary-total">
+
+                <span>
+                    Total
+                </span>
+
+                <strong>
+                    $<span id="checkout-total">
+                        0.00
+                    </span>
+                </strong>
+
+            </div>
+
+        </div>
+
+    </aside>
+
+</main>
+
+
+<script src="session.js?v=1"></script>
+<script src="checkout.js?v=1"></script>
+
+</body>
+
+</html>

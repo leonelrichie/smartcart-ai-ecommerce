@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+          name="viewport"
+          content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>Register | SmartCart</title>
+
+  <link
+          rel="stylesheet"
+          href="style.css"
+  >
+</head>
+
+<body>
+
+<header class="topbar">
+
+  <div class="brand">
+
+    <div class="brand-icon">
+      AI
+    </div>
+
+    <div>
+      <h2>SmartCart</h2>
+      <p>AI-Powered Shopping</p>
+    </div>
+
+  </div>
+
+  <nav class="main-nav">
+
+    <a href="/">
+      Home
+    </a>
+
+    <a href="/login.html">
+      Login
+    </a>
+
+  </nav>
+
+</header>
+
+
+<main class="auth-page">
+
+  <div class="auth-card">
+
+    <p class="eyebrow">
+      JOIN SMARTCART
+    </p>
+
+    <h1>
+      Create your account
+    </h1>
+
+    <p class="auth-subtitle">
+      Start shopping with
+      personalized AI recommendations.
+    </p>
+
+
+    <form id="register-form">
+
+      <label for="register-name">
+        Full Name
+      </label>
+
+      <input
+              type="text"
+              id="register-name"
+              placeholder="Your name"
+              required
+      >
+
+
+      <label for="register-email">
+        Email
+      </label>
+
+      <input
+              type="email"
+              id="register-email"
+              placeholder="you@example.com"
+              required
+      >
+
+
+      <label for="register-password">
+        Password
+      </label>
+
+      <input
+              type="password"
+              id="register-password"
+              placeholder="Minimum 6 characters"
+              minlength="6"
+              required
+      >
+
+
+      <button
+              type="submit"
+              class="auth-primary-btn"
+      >
+        Create Account
+      </button>
+
+    </form>
+
+
+    <p
+            id="register-message"
+            class="auth-message"
+    ></p>
+
+
+    <p class="auth-switch">
+
+      Already have an account?
+
+      <a href="/login.html">
+        Login
+      </a>
+
+    </p>
+
+  </div>
+
+</main>
+
+
+<script src="auth.js?v=1"></script>
+
+</body>
+
+</html>

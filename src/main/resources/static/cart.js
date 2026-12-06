@@ -1,169 +1,265 @@
-const userId = 1;
+// ========================================
+// SMARTCART CART PAGE
+// ========================================
 
-const productImages = {
-    1: "/images/gaming-laptop.jpeg",
-    2: "/images/gaming-mouse.jpeg",
-    3: "/images/gaming-headphones.jpeg",
-    4: "/images/wireless-earbuds.jpeg",
-    5: "/images/mechanical-keyboard.jpeg"
-};
-
-// Keep the latest cart items available for checkout tracking
 let currentCartItems = [];
 
 
-// =====================================================
-// LOAD CART
-// =====================================================
+// ========================================
+// GET LOGGED-IN USER
+// ========================================
 
-async function loadCart() {
+function getCartUser() {
+
+    const storedUser =
+        localStorage.getItem(
+            "smartcartUser"
+        );
+
+    if (!storedUser) {
+
+        window.location.href =
+            "/login.html";
+
+        return null;
+    }
+
 
     try {
 
-        const response = await fetch(
-            `/api/cart/${userId}`,
-            {
-                cache: "no-store"
-            }
+        return JSON.parse(
+            storedUser
         );
 
+    } catch (error) {
+
+        console.error(
+            "Unable to read user:",
+            error
+        );
+
+        localStorage.removeItem(
+            "smartcartUser"
+        );
+
+        window.location.href =
+            "/login.html";
+
+        return null;
+    }
+}
+
+
+const cartUser =
+    getCartUser();
+
+
+// ========================================
+// LOAD CART
+// ========================================
+
+async function loadCart() {
+
+    if (!cartUser || !cartUser.id) {
+        return;
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                `/api/cart/${cartUser.id}`,
+                {
+                    cache: "no-store"
+                }
+            );
+
+
         if (!response.ok) {
-            throw new Error("Unable to load cart");
+
+            throw new Error(
+                "Unable to load cart"
+            );
         }
 
-        const cartItems = await response.json();
 
-        currentCartItems = cartItems;
+        const cartItems =
+            await response.json();
+
+
+        currentCartItems =
+            cartItems;
+
 
         const container =
-            document.getElementById("cart-container");
+            document.getElementById(
+                "cart-container"
+            );
+
 
         const totalElement =
-            document.getElementById("cart-total");
+            document.getElementById(
+                "cart-total"
+            );
+
 
         container.innerHTML = "";
+
 
         let total = 0;
 
 
-        // ---------------------------------------------
         // EMPTY CART
-        // ---------------------------------------------
 
-        if (!Array.isArray(cartItems) ||
-            cartItems.length === 0) {
+        if (
+            !Array.isArray(cartItems) ||
+            cartItems.length === 0
+        ) {
 
-            container.innerHTML =
-                "<p>Your cart is empty.</p>";
+            container.innerHTML = `
 
-            totalElement.textContent = "0.00";
-
-            return;
-        }
-
-
-        // ---------------------------------------------
-        // DISPLAY CART ITEMS
-        // ---------------------------------------------
-
-        cartItems.forEach(item => {
-
-            const product = item.product;
-
-            const lineTotal =
-                Number(product.price) *
-                Number(item.quantity);
-
-            total += lineTotal;
-
-
-            const itemDiv =
-                document.createElement("div");
-
-            itemDiv.className = "cart-item";
-
-
-            itemDiv.innerHTML = `
-
-                <img
-                    src="${product.imageUrl}"
-                    alt="${product.name}"
-                    class="cart-product-image"
-                />
-
-                <div class="cart-item-details">
+                <div class="empty-cart">
 
                     <h3>
-                        ${product.name}
+                        Your cart is empty.
                     </h3>
 
                     <p>
-                        Price:
-                        $${Number(product.price).toFixed(2)}
+                        Browse products and add
+                        something you like.
                     </p>
-
-
-                    <div class="quantity-controls">
-
-                        <button
-                            class="quantity-btn"
-                            onclick="changeQuantity(
-                                ${product.id},
-                                ${item.quantity - 1}
-                            )"
-                        >
-                            −
-                        </button>
-
-
-                        <span class="quantity-value">
-                            ${item.quantity}
-                        </span>
-
-
-                        <button
-                            class="quantity-btn"
-                            onclick="changeQuantity(
-                                ${product.id},
-                                ${item.quantity + 1}
-                            )"
-                        >
-                            +
-                        </button>
-
-                    </div>
-
-
-                    <p>
-                        Subtotal:
-                        $${lineTotal.toFixed(2)}
-                    </p>
-
-
-                    <button
-                        class="remove-cart-btn"
-                        onclick="removeFromCart(
-                            ${product.id}
-                        )"
-                    >
-                        Remove
-                    </button>
 
                 </div>
             `;
 
 
-            container.appendChild(itemDiv);
+            if (totalElement) {
 
-        });
+                totalElement.textContent =
+                    "0.00";
+            }
+
+            return;
+        }
 
 
-        // ---------------------------------------------
-        // UPDATE TOTAL
-        // ---------------------------------------------
+        // DISPLAY ITEMS
 
-        totalElement.textContent =
-            total.toFixed(2);
+        cartItems.forEach(
+            item => {
+
+                const product =
+                    item.product;
+
+
+                const lineTotal =
+                    Number(product.price) *
+                    Number(item.quantity);
+
+
+                total +=
+                    lineTotal;
+
+
+                const itemDiv =
+                    document.createElement(
+                        "div"
+                    );
+
+
+                itemDiv.className =
+                    "cart-item";
+
+
+                itemDiv.innerHTML = `
+
+                    <img
+                        src="${product.imageUrl}"
+                        alt="${product.name}"
+                        class="cart-product-image"
+                    />
+
+
+                    <div class="cart-item-details">
+
+                        <h3>
+                            ${product.name}
+                        </h3>
+
+
+                        <p>
+                            Price:
+                            $${Number(
+                    product.price
+                ).toFixed(2)}
+                        </p>
+
+
+                        <div class="quantity-controls">
+
+                            <button
+                                class="quantity-btn"
+                                onclick="changeQuantity(
+                                    ${product.id},
+                                    ${item.quantity - 1}
+                                )"
+                            >
+                                −
+                            </button>
+
+
+                            <span class="quantity-value">
+
+                                ${item.quantity}
+
+                            </span>
+
+
+                            <button
+                                class="quantity-btn"
+                                onclick="changeQuantity(
+                                    ${product.id},
+                                    ${item.quantity + 1}
+                                )"
+                            >
+                                +
+                            </button>
+
+                        </div>
+
+
+                        <p>
+                            Subtotal:
+                            $${lineTotal.toFixed(2)}
+                        </p>
+
+
+                        <button
+                            class="remove-cart-btn"
+                            onclick="removeFromCart(
+                                ${product.id}
+                            )"
+                        >
+                            Remove
+                        </button>
+
+                    </div>
+                `;
+
+
+                container.appendChild(
+                    itemDiv
+                );
+            }
+        );
+
+
+        if (totalElement) {
+
+            totalElement.textContent =
+                total.toFixed(2);
+        }
 
 
     } catch (error) {
@@ -173,12 +269,15 @@ async function loadCart() {
             error
         );
 
+
         const container =
             document.getElementById(
                 "cart-container"
             );
 
+
         if (container) {
+
             container.innerHTML =
                 "<p>Unable to load cart.</p>";
         }
@@ -186,38 +285,44 @@ async function loadCart() {
 }
 
 
-
-// =====================================================
+// ========================================
 // CHANGE QUANTITY
-// =====================================================
+// ========================================
 
 async function changeQuantity(
     productId,
     newQuantity
 ) {
 
+    if (!cartUser) {
+        return;
+    }
+
+
+    if (newQuantity <= 0) {
+
+        await removeFromCart(
+            productId
+        );
+
+        return;
+    }
+
+
     try {
 
-        // If quantity becomes zero,
-        // remove the item completely
-        if (newQuantity <= 0) {
+        const response =
+            await fetch(
 
-            await removeFromCart(productId);
+                `/api/cart/update` +
+                `?userId=${cartUser.id}` +
+                `&productId=${productId}` +
+                `&quantity=${newQuantity}`,
 
-            return;
-        }
-
-
-        const response = await fetch(
-
-            `/api/cart/update?userId=${userId}` +
-            `&productId=${productId}` +
-            `&quantity=${newQuantity}`,
-
-            {
-                method: "PUT"
-            }
-        );
+                {
+                    method: "PUT"
+                }
+            );
 
 
         if (!response.ok) {
@@ -228,8 +333,6 @@ async function changeQuantity(
         }
 
 
-        // IMPORTANT:
-        // wait for fresh cart data before continuing
         await loadCart();
 
 
@@ -243,24 +346,32 @@ async function changeQuantity(
 }
 
 
+// ========================================
+// REMOVE ITEM
+// ========================================
 
-// =====================================================
-// REMOVE PRODUCT
-// =====================================================
+async function removeFromCart(
+    productId
+) {
 
-async function removeFromCart(productId) {
+    if (!cartUser) {
+        return;
+    }
+
 
     try {
 
-        const response = await fetch(
+        const response =
+            await fetch(
 
-            `/api/cart/remove?userId=${userId}` +
-            `&productId=${productId}`,
+                `/api/cart/remove` +
+                `?userId=${cartUser.id}` +
+                `&productId=${productId}`,
 
-            {
-                method: "DELETE"
-            }
-        );
+                {
+                    method: "DELETE"
+                }
+            );
 
 
         if (!response.ok) {
@@ -271,7 +382,6 @@ async function removeFromCart(productId) {
         }
 
 
-        // Reload cart immediately
         await loadCart();
 
 
@@ -285,21 +395,25 @@ async function removeFromCart(productId) {
 }
 
 
-
-// =====================================================
-// RECORD PURCHASE INTERACTION
-// =====================================================
+// ========================================
+// PURCHASE TRACKING
+// ========================================
 
 async function recordPurchaseInteraction(
     productId
 ) {
+
+    if (!cartUser) {
+        return;
+    }
+
 
     try {
 
         await fetch(
 
             `/api/interactions` +
-            `?userId=${userId}` +
+            `?userId=${cartUser.id}` +
             `&productId=${productId}` +
             `&type=PURCHASE`,
 
@@ -308,45 +422,61 @@ async function recordPurchaseInteraction(
             }
         );
 
+
     } catch (error) {
 
         console.warn(
-            "Purchase interaction tracking failed:",
+            "PURCHASE tracking failed:",
             error
         );
     }
 }
 
 
-
-// =====================================================
+// ========================================
 // CHECKOUT
-// =====================================================
+// ========================================
 
 async function checkout() {
 
+    if (!cartUser) {
+
+        window.location.href =
+            "/login.html";
+
+        return;
+    }
+
+
+    if (
+        !currentCartItems ||
+        currentCartItems.length === 0
+    ) {
+
+        alert(
+            "Your cart is empty."
+        );
+
+        return;
+    }
+
+
     try {
 
-        if (!currentCartItems ||
-            currentCartItems.length === 0) {
-
-            alert("Your cart is empty.");
-
-            return;
-        }
-
-
-        // Save items before backend clears cart
         const purchasedItems =
             [...currentCartItems];
 
 
-        const response = await fetch(
-            `/api/orders/place?userId=${userId}`,
-            {
-                method: "POST"
-            }
-        );
+        const response =
+            await fetch(
+
+                `/api/orders/place` +
+                `?userId=${cartUser.id}`,
+
+                {
+                    method: "POST"
+                }
+            );
 
 
         if (!response.ok) {
@@ -361,11 +491,11 @@ async function checkout() {
             await response.json();
 
 
-        // ---------------------------------------------
-        // RECORD PURCHASE EVENTS
-        // ---------------------------------------------
+        // PURCHASE interactions
 
-        for (const item of purchasedItems) {
+        for (
+            const item of purchasedItems
+            ) {
 
             if (item.product) {
 
@@ -377,6 +507,7 @@ async function checkout() {
 
 
         alert(
+
             `Order placed successfully!\n` +
             `Order ID: ${order.id}\n` +
             `Total: $${Number(
@@ -385,8 +516,6 @@ async function checkout() {
         );
 
 
-        // Cart was cleared by backend.
-        // Reload immediately.
         await loadCart();
 
 
@@ -397,6 +526,7 @@ async function checkout() {
             error
         );
 
+
         alert(
             "Unable to place order."
         );
@@ -404,9 +534,11 @@ async function checkout() {
 }
 
 
+// ========================================
+// START CART
+// ========================================
 
-// =====================================================
-// INITIAL PAGE LOAD
-// =====================================================
+if (cartUser) {
 
-loadCart();
+    loadCart();
+}
