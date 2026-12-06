@@ -997,7 +997,29 @@ A production version should additionally use:
 - PCI-compliant third-party payment processing
 
 ---
+## Screenshots
 
+### Home Page
+
+![SmartCart Home](docs/screenshots/home.png)
+
+### Product Details
+
+![Product Details](docs/screenshots/product.png)
+
+### Shopping Cart
+
+![Shopping Cart](docs/screenshots/cart.png)
+
+### Checkout
+
+![Checkout](docs/screenshots/checkout.png)
+
+### Order Confirmation
+
+![Order Confirmation](docs/screenshots/order-success.png)
+
+---
 ## Future Improvements
 
 Possible future enhancements include:
